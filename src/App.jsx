@@ -5,194 +5,121 @@ import SummaryCard from './components/SummaryCard';
 import EmployeeTable from './components/EmployeeTable';
 import RecentActivity from './components/RecentActivity';
 import {
-  DepartmentsView,
-  ProjectsView,
-  ReportsView,
-  SettingsView,
-} from './components/SectionViews';
-import {
-  SUMMARY_METRICS,
+  SUMMARY_CARDS,
   INITIAL_EMPLOYEES,
   INITIAL_ACTIVITIES,
-  DEPARTMENTS_DATA,
-  PROJECTS_DATA,
-  INITIAL_NOTIFICATIONS,
 } from './data/mockData';
 import './App.css';
 
-const STATUS_CYCLE = {
+const NEXT_STATUS = {
   Active: 'On Leave',
   'On Leave': 'Inactive',
   Inactive: 'Active',
 };
 
-const CURRENT_USER = {
-  name: 'Priya Nair',
-  role: 'HR Operations Lead',
-  initials: 'PN',
-};
-
-const SECTION_TITLES = {
-  Overview: 'Employee Management Dashboard',
-  Employees: 'Employee Directory',
-  Departments: 'Departments',
-  Projects: 'Projects',
-  Reports: 'Reports',
-  Settings: 'Settings',
-};
-
 function App() {
-  const [activeSection, setActiveSection] = useState('Overview');
+  const [activeTab, setActiveTab] = useState('Overview');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('All');
   const [employees, setEmployees] = useState(INITIAL_EMPLOYEES);
   const [activities, setActivities] = useState(INITIAL_ACTIVITIES);
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [hasUnread, setHasUnread] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const departments = Array.from(new Set(employees.map((emp) => emp.department)));
-
-  const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredEmployees = employees.filter((emp) => {
-    const matchesDepartment =
-      selectedDepartment === 'All' || emp.department === selectedDepartment;
-
-    if (!normalizedQuery) {
-      return matchesDepartment;
-    }
-
-    const matchesSearch =
-      emp.name.toLowerCase().includes(normalizedQuery) ||
-      emp.id.toLowerCase().includes(normalizedQuery) ||
-      emp.department.toLowerCase().includes(normalizedQuery) ||
-      emp.designation.toLowerCase().includes(normalizedQuery);
-
-    return matchesDepartment && matchesSearch;
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      emp.name.toLowerCase().includes(q) ||
+      emp.id.toLowerCase().includes(q) ||
+      emp.department.toLowerCase().includes(q) ||
+      emp.designation.toLowerCase().includes(q)
+    );
   });
 
-  const handleToggleEmployeeStatus = (employeeId) => {
-    let updatedEmployee = null;
-    let nextStatus = '';
+  const handleStatusChange = (employeeId) => {
+    let changedEmp = null;
+    let updatedStatus = '';
 
     setEmployees((prev) =>
       prev.map((emp) => {
         if (emp.id !== employeeId) return emp;
-        nextStatus = STATUS_CYCLE[emp.status] || 'Active';
-        updatedEmployee = emp;
-        return { ...emp, status: nextStatus };
+        updatedStatus = NEXT_STATUS[emp.status] || 'Active';
+        changedEmp = emp;
+        return { ...emp, status: updatedStatus };
       })
     );
 
-    if (updatedEmployee) {
-      const newActivity = {
-        id: `act-${Date.now()}`,
-        title: `${updatedEmployee.name} status updated to ${nextStatus}`,
-        meta: `${updatedEmployee.department} • Just now`,
-        type: 'employee',
-      };
-      setActivities((prev) => [newActivity, ...prev.slice(0, 6)]);
-    }
-  };
-
-  const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((item) => ({ ...item, unread: false })));
-  };
-
-  const renderContent = () => {
-    switch (activeSection) {
-      case 'Overview':
-        return (
-          <>
-            <section className="summary-grid" aria-label="Key metrics">
-              {SUMMARY_METRICS.map((metric) => (
-                <SummaryCard
-                  key={metric.id}
-                  label={metric.label}
-                  value={metric.value}
-                  detail={metric.detail}
-                />
-              ))}
-            </section>
-
-            <div className="overview-grid">
-              <EmployeeTable
-                title="Employee Overview"
-                employees={filteredEmployees}
-                totalCount={employees.length}
-                departments={departments}
-                selectedDepartment={selectedDepartment}
-                onDepartmentChange={setSelectedDepartment}
-                onToggleStatus={handleToggleEmployeeStatus}
-              />
-              <RecentActivity activities={activities} />
-            </div>
-          </>
-        );
-
-      case 'Employees':
-        return (
-          <EmployeeTable
-            title="All Employees"
-            employees={filteredEmployees}
-            totalCount={employees.length}
-            departments={departments}
-            selectedDepartment={selectedDepartment}
-            onDepartmentChange={setSelectedDepartment}
-            onToggleStatus={handleToggleEmployeeStatus}
-          />
-        );
-
-      case 'Departments':
-        return <DepartmentsView departments={DEPARTMENTS_DATA} />;
-
-      case 'Projects':
-        return <ProjectsView projects={PROJECTS_DATA} />;
-
-      case 'Reports':
-        return <ReportsView employees={employees} departments={DEPARTMENTS_DATA} />;
-
-      case 'Settings':
-        return <SettingsView companyName="WorkDesk" />;
-
-      default:
-        return null;
+    if (changedEmp) {
+      setActivities((prev) => [
+        {
+          id: Date.now(),
+          text: `${changedEmp.name} status changed to ${updatedStatus}`,
+          time: 'Just now',
+        },
+        ...prev.slice(0, 5),
+      ]);
     }
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-layout">
       <Sidebar
-        activeSection={activeSection}
-        onSelectSection={setActiveSection}
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
       />
 
-      <div className="main-area">
+      <div className="main-wrapper">
         <Header
           companyName="WorkDesk"
-          pageTitle={SECTION_TITLES[activeSection] || 'Dashboard'}
+          title={activeTab === 'Overview' ? 'Employee Management Dashboard' : activeTab}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          notifications={notifications}
-          onMarkAllRead={handleMarkAllRead}
-          user={CURRENT_USER}
-          onMenuToggle={() => setIsSidebarOpen((prev) => !prev)}
+          hasUnread={hasUnread}
+          onNotificationClick={() => setHasUnread(false)}
+          onMenuToggle={() => setSidebarOpen((prev) => !prev)}
         />
 
         <main className="main-content">
-          <div className="mobile-search">
-            <input
-              type="search"
-              className="mobile-search-input"
-              placeholder="Search employees, ID, department..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search employees"
-            />
-          </div>
+          {activeTab === 'Overview' && (
+            <>
+              <div className="summary-grid">
+                {SUMMARY_CARDS.map((card) => (
+                  <SummaryCard
+                    key={card.label}
+                    label={card.label}
+                    value={card.value}
+                    note={card.note}
+                  />
+                ))}
+              </div>
 
-          {renderContent()}
+              <div className="dashboard-grid">
+                <EmployeeTable
+                  employees={filteredEmployees}
+                  onStatusChange={handleStatusChange}
+                />
+                <RecentActivity activities={activities} />
+              </div>
+            </>
+          )}
+
+          {activeTab === 'Employees' && (
+            <EmployeeTable
+              employees={filteredEmployees}
+              onStatusChange={handleStatusChange}
+            />
+          )}
+
+          {activeTab !== 'Overview' && activeTab !== 'Employees' && (
+            <section className="card simple-section">
+              <h2 className="card-title">{activeTab}</h2>
+              <p className="simple-text">
+                {activeTab} management view for WorkDesk. Select Overview or Employees from the sidebar to manage employee records.
+              </p>
+            </section>
+          )}
         </main>
       </div>
     </div>

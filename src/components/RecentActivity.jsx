@@ -1,26 +1,15 @@
-import styles from './RecentActivity.module.css';
-
 function RecentActivity({ activities }) {
   return (
-    <section className={styles.card} aria-label="Recent Activity">
-      <div className={styles.cardHeader}>
-        <h2 className={styles.cardTitle}>Recent Activity</h2>
-        <span className={styles.cardSubtitle}>Updates &amp; project logs</span>
+    <section className="card">
+      <div className="card-header">
+        <h2 className="card-title">Recent Activity</h2>
       </div>
 
-      <ul className={styles.list}>
-        {activities.map((activity) => (
-          <li key={activity.id} className={styles.item}>
-            <span
-              className={`${styles.dot} ${
-                activity.type === 'project' ? styles.dotProject : styles.dotEmployee
-              }`}
-              aria-hidden="true"
-            />
-            <div className={styles.content}>
-              <p className={styles.title}>{activity.title}</p>
-              <span className={styles.meta}>{activity.meta}</span>
-            </div>
+      <ul className="activity-list">
+        {activities.map((item) => (
+          <li key={item.id} className="activity-item">
+            <p className="activity-text">{item.text}</p>
+            <span className="activity-time">{item.time}</span>
           </li>
         ))}
       </ul>

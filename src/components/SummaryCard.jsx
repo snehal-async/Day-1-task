@@ -1,11 +1,9 @@
-import styles from './SummaryCard.module.css';
-
-function SummaryCard({ label, value, detail }) {
+function SummaryCard({ label, value, note }) {
   return (
-    <div className={styles.card}>
-      <span className={styles.label}>{label}</span>
-      <div className={styles.value}>{value}</div>
-      {detail && <span className={styles.detail}>{detail}</span>}
+    <div className="summary-card">
+      <span className="summary-label">{label}</span>
+      <div className="summary-value">{value}</div>
+      {note && <span className="summary-note">{note}</span>}
     </div>
   );
 }

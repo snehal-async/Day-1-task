@@ -1,52 +1,19 @@
-import styles from './EmployeeTable.module.css';
+function EmployeeTable({ employees, onStatusChange }) {
+  const getStatusClass = (status) => {
+    if (status === 'Active') return 'status-badge status-active';
+    if (status === 'On Leave') return 'status-badge status-leave';
+    return 'status-badge status-inactive';
+  };
 
-const STATUS_CLASS_MAP = {
-  Active: styles.statusActive,
-  'On Leave': styles.statusLeave,
-  Inactive: styles.statusInactive,
-};
-
-function EmployeeTable({
-  title = 'Employee Overview',
-  employees,
-  totalCount,
-  departments,
-  selectedDepartment,
-  onDepartmentChange,
-  onToggleStatus,
-}) {
   return (
-    <section className={styles.card} aria-label={title}>
-      <div className={styles.cardHeader}>
-        <div>
-          <h2 className={styles.cardTitle}>{title}</h2>
-          <p className={styles.cardSubtitle}>
-            Showing {employees.length} of {totalCount} employees
-          </p>
-        </div>
-
-        <div className={styles.controls}>
-          <label htmlFor="department-filter" className={styles.srOnly}>
-            Filter by department
-          </label>
-          <select
-            id="department-filter"
-            className={styles.select}
-            value={selectedDepartment}
-            onChange={(e) => onDepartmentChange(e.target.value)}
-          >
-            <option value="All">All Departments</option>
-            {departments.map((dept) => (
-              <option key={dept} value={dept}>
-                {dept}
-              </option>
-            ))}
-          </select>
-        </div>
+    <section className="card">
+      <div className="card-header">
+        <h2 className="card-title">Employee Overview</h2>
+        <span className="card-count">{employees.length} employees</span>
       </div>
 
-      <div className={styles.tableWrapper}>
-        <table className={styles.table}>
+      <div className="table-wrap">
+        <table className="table">
           <thead>
             <tr>
               <th>Employee ID</th>
@@ -54,41 +21,31 @@ function EmployeeTable({
               <th>Department</th>
               <th>Designation</th>
               <th>Status</th>
-              <th className={styles.actionCol}>Action</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {employees.length === 0 ? (
               <tr>
-                <td colSpan="6" className={styles.emptyState}>
-                  No employees match your current search or filter.
+                <td colSpan="6" className="empty-row">
+                  No matching employees found.
                 </td>
               </tr>
             ) : (
-              employees.map((employee) => (
-                <tr key={employee.id}>
-                  <td className={styles.idCell}>{employee.id}</td>
+              employees.map((emp) => (
+                <tr key={emp.id}>
+                  <td className="mono">{emp.id}</td>
+                  <td className="emp-name">{emp.name}</td>
+                  <td>{emp.department}</td>
+                  <td>{emp.designation}</td>
                   <td>
-                    <div className={styles.nameCell}>
-                      <span className={styles.empName}>{employee.name}</span>
-                      <span className={styles.empEmail}>{employee.email}</span>
-                    </div>
+                    <span className={getStatusClass(emp.status)}>{emp.status}</span>
                   </td>
-                  <td>{employee.department}</td>
-                  <td className={styles.designationCell}>{employee.designation}</td>
                   <td>
-                    <span
-                      className={`${styles.statusBadge} ${STATUS_CLASS_MAP[employee.status] || ''}`}
-                    >
-                      {employee.status}
-                    </span>
-                  </td>
-                  <td className={styles.actionCol}>
                     <button
                       type="button"
-                      className={styles.actionButton}
-                      onClick={() => onToggleStatus(employee.id)}
-                      title="Cycle employee status"
+                      className="action-btn"
+                      onClick={() => onStatusChange(emp.id)}
                     >
                       Change Status
                     </button>
