@@ -1,16 +1,61 @@
-# React + Vite
+# WorkDesk — Employee Management Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A clean, minimal Employee Management Dashboard built with React and Vite. Designed as an internal company management tool with practical layout proportions, simple borders, and responsive support for desktop, tablet, and mobile.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Header**: Displays the WorkDesk brand, active section title, real-time employee search, notification indicator, and user profile (`Priya Nair`, HR Manager).
+- **Sidebar Navigation**: Switch between Overview, Employees, Departments, Projects, Reports, and Settings, with a responsive slide-out menu on smaller screens.
+- **Summary Cards**: Displays key metrics (`Total Employees: 128`, `Active Projects: 12`, `Completed Tasks: 86`).
+- **Employee Overview Table**: Lists Employee ID, Employee Name, Department, Designation, Status (`Active`, `On Leave`, `Inactive`), and a **Change Status** button to update an employee's status.
+- **Recent Activity**: Tracks recent employee status updates and project activities in real time.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 (Functional Components & `useState`)
+- Vite
+- Plain CSS
 
-## Expanding the Oxlint configuration
+## Project Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```text
+src/
+├── components/
+│   ├── EmployeeTable.jsx
+│   ├── Header.jsx
+│   ├── RecentActivity.jsx
+│   ├── Sidebar.jsx
+│   └── SummaryCard.jsx
+├── data/
+│   └── mockData.js
+├── App.css
+├── App.jsx
+├── index.css
+└── main.jsx
+```
+
+## Getting Started
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Start the development server:
+
+```bash
+npm run dev
+```
+
+3. Build for production:
+
+```bash
+npm run build
+```
+
+4. Run linter:
+
+```bash
+npm run lint
+```
